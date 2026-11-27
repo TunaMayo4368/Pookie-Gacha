@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>❤️ Pookie Gacha Machine ❤️</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.55) 1.5px, transparent 1.5px),
+    radial-gradient(rgba(255, 255, 255, 0.35) 1.5px, transparent 1.5px),
+    linear-gradient(135deg, #ffdce8, #eadfff);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+  background-position: 0 0, 14px 14px, 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.screen {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 680px;
+  text-align: center;
+  transition: filter 0.35s ease;
+}
+
+.screen.blurred {
+  filter: blur(7px) brightness(0.92);
+}
+
+.hidden {
+  display: none;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 32px;
+  padding: 36px 24px;
+  border: 3px solid #ffe4f0;
+  box-shadow: 0 20px 60px rgba(255, 96, 166, 0.16);
+}
+
+h1 {
+  color: #ff60a6;
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+h2 {
+  color: #666666;
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 18px;
+}
+
+/* Ambient floating background hearts & sparkles */
+.ambient-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ambient-bg span {
+  position: absolute;
+  bottom: -68px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 40px;
+  animation: floatUp linear infinite;
+  user-select: none;
+}
+
+.ambient-bg span:nth-child(1) { left: 6%;  font-size: 38px; animation-duration: 11s; animation-delay: 0s; }
+.ambient-bg span:nth-child(2) { left: 17%; font-size: 46px; animation-duration: 13s; animation-delay: -4s; }
+.ambient-bg span:nth-child(3) { left: 29%; font-size: 36px; animation-duration: 10.5s; animation-delay: -7s; }
+.ambient-bg span:nth-child(4) { left: 43%; font-size: 44px; animation-duration: 12.5s; animation-delay: -2s; }
+.ambient-bg span:nth-child(5) { left: 58%; font-size: 37px; animation-duration: 11.5s; animation-delay: -8.5s; }
+.ambient-bg span:nth-child(6) { left: 72%; font-size: 45px; animation-duration: 13.5s; animation-delay: -5.5s; }
+.ambient-bg span:nth-child(7) { left: 84%; font-size: 39px; animation-duration: 11s; animation-delay: -3s; }
+.ambient-bg span:nth-child(8) { left: 94%; font-size: 42px; animation-duration: 12s; animation-delay: -9.5s; }
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-110vh) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+/* Gentle heartbeat on the flanking title hearts */
+.title-heart {
+  display: inline-block;
+  animation: softBeat 2.8s ease-in-out infinite;
+}
+
+.title-heart:last-child {
+  animation-delay: 0.35s;
+}
+
+@keyframes softBeat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+}
+
+/* iPhone-style masked dots */
+.pin-dots {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 18px 0 10px;
+}
+
+.pin-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #ff60a6;
+  background: transparent;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.pin-dot.filled {
+  background: #ff60a6;
+  transform: scale(1.15);
+}
+
+.pin-status {
+  min-height: 22px;
+  color: #ff4796;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+/* Number pad using flex rows so nothing collapses */
+.numpad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.numpad-row {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.key-btn {
+  width: 72px;
+  height: 72px;
+  border: none;
+  border-radius: 50%;
+  background: #fff2f7;
+  color: #ff4796;
+  font-size: 26px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  box-shadow: 0 4px 12px rgba(255, 96, 166, 0.14);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.key-btn:hover {
+  background: #ffe0ed;
+}
+
+.key-btn:active {
+  transform: scale(0.94);
+}
+
+.key-empty {
+  width: 72px;
+  height: 72px;
+}
+
+.shake {
+  animation: shakeAnim 0.36s ease;
+}
+
+@keyframes shakeAnim {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-7px); }
+  80% { transform: translateX(7px); }
+}
+
+/* Centered padlock + interlocking chain links */
+.lock-stage {
+  position: relative;
+  width: 280px;
+  height: 136px;
+  margin: 8px auto 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.padlock-wrap {
+  position: relative;
+  width: 84px;
+  height: 108px;
+  z-index: 2;
+  animation: lockFloat 1.8s ease-in-out infinite;
+}
+
+.unlocked .padlock-wrap {
+  animation: none;
+}
+
+@keyframes lockFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.padlock-shackle {
+  width: 52px;
+  height: 46px;
+  margin: 0 auto;
+  border: 9px solid #d8cde6;
+  border-bottom: none;
+  border-radius: 26px 26px 0 0;
+  transform-origin: right bottom;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease;
+  will-change: transform;
+}
+
+.padlock-body {
+  position: relative;
+  z-index: 2;
+  width: 84px;
+  height: 66px;
+  margin-top: -6px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #ff85bc, #ff529d);
+  box-shadow: 0 10px 24px rgba(255, 96, 166, 0.3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #ffffff;
+  font-size: 24px;
+}
+
+.chain-side {
+  position: absolute;
+  top: 74px;
+  width: 104px;
+  height: 26px;
+  z-index: 3;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.chain-side.left {
+  left: 10px;
+  transform-origin: right center;
+}
+
+.chain-side.right {
+  right: 10px;
+  transform-origin: left center;
+}
+
+.unlocked .chain-side.left {
+  transform: translateX(-72px) rotate(-14deg);
+  opacity: 0;
+}
+
+.unlocked .chain-side.right {
+  transform: translateX(72px) rotate(14deg);
+  opacity: 0;
+}
+
+.unlocked .padlock-shackle {
+  transform: translateY(-14px) rotate(22deg);
+  border-color: #ff8ec0;
+}
+
+.unlocked .padlock-body {
+  animation: popBody 0.45s ease;
+}
+
+@keyframes popBody {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.lock-stage::after {
+  content: "";
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 3px solid #ff8ec0;
+  opacity: 0;
+  transform: scale(0.85);
+  pointer-events: none;
+}
+
+.unlocked .lock-stage::after {
+  animation: unlockRipple 0.9s ease-out forwards;
+}
+
+@keyframes unlockRipple {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+#lockCard {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+#lockCard.exiting {
+  transform: scale(1.06);
+  opacity: 0;
+}
+
+/* Gacha machine centered + subtle decorative accents */
+.machine-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 22px auto 12px;
+  padding-left: 0;
+}
+
+.machine-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.globe-crown {
+  position: absolute;
+  top: -15px;
+  z-index: 3;
+  background: #ffffff;
+  border: 3px solid #ff8ec0;
+  color: #ff60a6;
+  font-size: 13px;
+  line-height: 1;
+  padding: 5px 11px;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(255, 96, 166, 0.18);
+  pointer-events: none;
+}
+
+.globe-wrap {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.9), rgba(255, 240, 248, 0.35) 56%, rgba(215, 198, 255, 0.48) 100%);
+  border: 6px solid #ff8ec0;
+  box-shadow:
+    0 0 0 4px #ffe5f1,
+    0 0 0 6px #ffc4df,
+    inset 0 12px 28px rgba(255, 255, 255, 0.9),
+    inset 0 -14px 26px rgba(175, 130, 220, 0.24),
+    0 16px 34px rgba(255, 96, 166, 0.22);
+  overflow: hidden;
+}
+
+.globe-shine {
+  position: absolute;
+  top: 22px;
+  left: 42px;
+  width: 82px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.52);
+  transform: rotate(-28deg);
+  pointer-events: none;
+}
+
+#globeCanvas {
+  display: block;
+  width: 288px;
+  height: 288px;
+}
+
+.chute-neck {
+  position: relative;
+  width: 104px;
+  height: 24px;
+  background: linear-gradient(180deg, #ffc2de, #ffd9eb);
+  border-left: 5px solid #ff8ec0;
+  border-right: 5px solid #ff8ec0;
+  margin-top: -2px;
+}
+
+.chute-neck::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 999px;
+}
+
+.chute-tray {
+  position: relative;
+  width: 158px;
+  height: 74px;
+  border-radius: 20px 20px 28px 28px;
+  background: linear-gradient(180deg, #fff6fa, #ffe9f3);
+  border: 5px solid #ff8ec0;
+  box-shadow: inset 0 4px 10px rgba(255, 142, 192, 0.22);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.chute-tray::before {
+  content: "";
+  position: absolute;
+  width: 64px;
+  height: 50px;
+  border-radius: 14px 14px 20px 20px;
+  background: rgba(255, 194, 222, 0.35);
+  border: 2px dashed rgba(255, 142, 192, 0.55);
+  pointer-events: none;
+}
+
+.chute-tray::after {
+  content: "•          •";
+  position: absolute;
+  top: 6px;
+  font-size: 12px;
+  color: #ff9ec8;
+  letter-spacing: 2px;
+  pointer-events: none;
+}
+
+.machine-base {
+  width: 184px;
+  height: 14px;
+  margin-top: -3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff9ec8, #ff7eb6);
+  box-shadow: 0 6px 14px rgba(255, 96, 166, 0.22);
+}
+
+.dropped-ball {
+  position: relative;
+  z-index: 2;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #ff60a6;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 17px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+  transform: translateY(-35px) scale(0.65);
+  opacity: 0;
+  transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+}
+
+.dropped-ball.show {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.lever-assembly {
+  position: absolute;
+  left: 100%;
+  top: 168px;
+  margin-left: -4px;
+  margin-top: 0;
+  width: 52px;
+  height: 136px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+.lever-mount {
+  width: 20px;
+  height: 44px;
+  background: linear-gradient(180deg, #ffa3cc, #ff7eb6);
+  border-radius: 0 12px 12px 0;
+  box-shadow: inset -2px 0 4px rgba(255, 255, 255, 0.5);
+}
+
+.lever-arm {
+  position: absolute;
+  left: 12px;
+  bottom: 64px;
+  width: 10px;
+  height: 72px;
+  background: linear-gradient(90deg, #e0d6eb, #ffffff, #d2c4e0);
+  border-radius: 999px;
+  transform-origin: bottom center;
+  transform: rotate(14deg);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lever-knob {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffb3d4, #ff4796);
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 10px rgba(255, 71, 150, 0.3);
+}
+
+.lever-knob::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  width: 8px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  transform: rotate(-25deg);
+}
+
+.lever-assembly.pulled .lever-arm {
+  transform: rotate(148deg);
+}
+
+.counter-num {
+  display: inline-block;
+  font-size: 28px;
+  font-weight: 800;
+  color: #ff60a6;
+  background: #fff3f8;
+  border: 2px solid #ffd1e6;
+  padding: 6px 22px;
+  border-radius: 999px;
+  margin-top: 10px;
+}
+
+/* Reveal overlay */
+.reveal-backdrop {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(35, 18, 42, 0.38);
+  backdrop-filter: blur(6px);
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  z-index: 100;
+}
+
+.reveal-backdrop.active {
+  display: flex;
+}
+
+.reveal-card {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border-radius: 32px;
+  padding: 34px 26px;
+  text-align: center;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.25);
+  transform: scale(0.4);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.3s ease;
+}
+
+.reveal-backdrop.active .reveal-card {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.hero-ball {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  margin: 0 auto;
+  background: #ff60a6;
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 800;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 12px 26px rgba(255, 96, 166, 0.28);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  transform: scale(0.75);
+  transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+}
+
+.reveal-backdrop.active .hero-ball {
+  transform: scale(1);
+}
+
+.reveal-sentence {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: #fff5f9;
+  border: 2px solid #ffe0ee;
+  color: #4a2c3d;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-card.show-sentence .reveal-sentence {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.close-btn {
+  margin-top: 18px;
+  border: none;
+  border-radius: 999px;
+  background: #ff60a6;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 12px 26px;
+  cursor: pointer;
+}
+
+.complete-banner {
+  display: none;
+  margin: 10px auto 0;
+  padding: 10px 16px;
+  max-width: 300px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #333;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.complete-banner.visible {
+  display: block;
+}
+
+.reset-collection-btn {
+  display: none;
+  margin: 8px auto 0;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #555;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reset-collection-btn.visible {
+  display: inline-block;
+}
+</style>
+</head>
+<body>
+
+<div class="ambient-bg" aria-hidden="true">
+  <span>♡</span>
+  <span>✦</span>
+  <span>♡</span>
+  <span>✦</span>
+  <span>♡</span>
+  <span>✦</span>
+  <span>♡</span>
+  <span>✦</span>
+</div>
+
+<div class="screen" id="pinScreen">
+  <div class="card" id="pinCard">
+    <h1><span class="title-heart">♡</span> Secret Passcode <span class="title-heart">♡</span></h1>
+    <h2>Enter 6-digit passcode</h2>
+
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+      <div class="pin-dot"></div>
+    </div>
+
+    <div class="pin-status" id="pinStatus"></div>
+
+    <div class="numpad">
+      <div class="numpad-row">
+        <button type="button" class="key-btn" onclick="pressDigit('1')">1</button>
+        <button type="button" class="key-btn" onclick="pressDigit('2')">2</button>
+        <button type="button" class="key-btn" onclick="pressDigit('3')">3</button>
+      </div>
+      <div class="numpad-row">
+        <button type="button" class="key-btn" onclick="pressDigit('4')">4</button>
+        <button type="button" class="key-btn" onclick="pressDigit('5')">5</button>
+        <button type="button" class="key-btn" onclick="pressDigit('6')">6</button>
+      </div>
+      <div class="numpad-row">
+        <button type="button" class="key-btn" onclick="pressDigit('7')">7</button>
+        <button type="button" class="key-btn" onclick="pressDigit('8')">8</button>
+        <button type="button" class="key-btn" onclick="pressDigit('9')">9</button>
+      </div>
+      <div class="numpad-row">
+        <div class="key-empty"></div>
+        <button type="button" class="key-btn" onclick="pressDigit('0')">0</button>
+        <div class="key-empty"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen hidden" id="lockScreen">
+  <div class="card" id="lockCard">
+    <div class="lock-stage">
+      <svg class="chain-side left" viewBox="0 0 104 26" aria-hidden="true">
+        <rect x="4" y="5" width="26" height="16" rx="8" fill="none" stroke="#c7b6dc" stroke-width="4" />
+        <rect x="25" y="7" width="26" height="12" rx="6" fill="none" stroke="#b5a1cf" stroke-width="4" />
+        <rect x="46" y="5" width="26" height="16" rx="8" fill="none" stroke="#c7b6dc" stroke-width="4" />
+        <rect x="67" y="7" width="28" height="12" rx="6" fill="none" stroke="#b5a1cf" stroke-width="4" />
+      </svg>
+
+      <div class="padlock-wrap">
+        <div class="padlock-shackle"></div>
+        <div class="padlock-body">♡</div>
+      </div>
+
+      <svg class="chain-side right" viewBox="0 0 104 26" aria-hidden="true">
+        <rect x="9" y="7" width="28" height="12" rx="6" fill="none" stroke="#b5a1cf" stroke-width="4" />
+        <rect x="32" y="5" width="26" height="16" rx="8" fill="none" stroke="#c7b6dc" stroke-width="4" />
+        <rect x="53" y="7" width="26" height="12" rx="6" fill="none" stroke="#b5a1cf" stroke-width="4" />
+        <rect x="74" y="5" width="26" height="16" rx="8" fill="none" stroke="#c7b6dc" stroke-width="4" />
+      </svg>
+    </div>
+    <h2 id="lockText" style="margin-top: 8px;">Unlocking...</h2>
+    <p id="lockSubtext" style="min-height: 20px; font-size: 13px; font-weight: 600; color: #ff60a6; opacity: 0; transition: opacity 0.25s ease;"></p>
+  </div>
+</div>
+
+<div class="screen hidden" id="gachaScreen">
+  <div class="card">
+    <h1><span class="title-heart">♡</span> Pookie Gacha Machine <span class="title-heart">♡</span></h1>
+    <div class="machine-wrap">
+      <div class="machine-stage">
+        <div class="globe-crown">♡</div>
+        <div class="globe-wrap">
+          <canvas id="globeCanvas" width="288" height="288"></canvas>
+          <div class="globe-shine"></div>
+        </div>
+        <div class="chute-neck"></div>
+        <div class="chute-tray">
+          <div class="dropped-ball" id="droppedBall">#1</div>
+        </div>
+        <div class="machine-base"></div>
+
+        <div class="lever-assembly" id="leverAssembly" title="Pull lever">
+          <div class="lever-mount"></div>
+          <div class="lever-arm" id="leverArm">
+            <div class="lever-knob"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="counter-num" id="collectionCounter">0 / 50</div>
+    <div id="completeBanner" class="complete-banner">All 50 Pookie capsules collected!</div>
+    <button id="resetCollectionBtn" class="reset-collection-btn" type="button" onclick="resetCollection()">Reset Collection</button>
+  </div>
+</div>
+
+<div class="reveal-backdrop" id="revealBackdrop" onclick="closeReveal(event)">
+  <div class="reveal-card" id="revealCard">
+    <div class="hero-ball" id="heroBall">#1</div>
+    <div class="reveal-sentence" id="revealSentence"></div>
+    <button type="button" class="close-btn" onclick="closeReveal(true)">Keep Pulling</button>
+  </div>
+</div>
+
+<script>
+var PASSCODE = "270925";
+var enteredPin = "";
+var pinBusy = false;
+
+function updateDots() {
+  var dots = document.querySelectorAll("#pinDots .pin-dot");
+  for (var i = 0; i < dots.length; i++) {
+    if (i < enteredPin.length) {
+      dots[i].classList.add("filled");
+    } else {
+      dots[i].classList.remove("filled");
+    }
+  }
+}
+
+function pressDigit(d) {
+  if (pinBusy || enteredPin.length >= 6) return;
+  enteredPin = enteredPin + String(d);
+  document.getElementById("pinStatus").textContent = "";
+  updateDots();
+
+  if (enteredPin.length === 6) {
+    pinBusy = true;
+    if (enteredPin === PASSCODE) {
+      document.getElementById("pinStatus").textContent = "Unlocked!";
+      setTimeout(function() {
+        startUnlock();
+      }, 450);
+    } else {
+      var card = document.getElementById("pinCard");
+      card.classList.remove("shake");
+      void card.offsetWidth;
+      card.classList.add("shake");
+      setTimeout(function() {
+        enteredPin = "";
+        updateDots();
+        pinBusy = false;
+      }, 450);
+    }
+  }
+}
+
+function startUnlock() {
+  document.getElementById("pinScreen").classList.add("hidden");
+  var lockScreen = document.getElementById("lockScreen");
+  var lockCard = document.getElementById("lockCard");
+  var lockText = document.getElementById("lockText");
+  var lockSubtext = document.getElementById("lockSubtext");
+
+  lockCard.classList.remove("unlocked", "exiting");
+  lockText.textContent = "Unlocking...";
+  if (lockSubtext) {
+    lockSubtext.textContent = "Checking passcode...";
+    lockSubtext.style.opacity = "1";
+  }
+  lockScreen.classList.remove("hidden");
+
+  setTimeout(function() {
+    lockText.textContent = "Unlocked!";
+    lockCard.classList.add("unlocked");
+    if (lockSubtext) {
+      lockSubtext.textContent = "Opening gacha...";
+    }
+  }, 550);
+
+  setTimeout(function() {
+    lockCard.classList.add("exiting");
+  }, 1750);
+
+  setTimeout(function() {
+    lockScreen.classList.add("hidden");
+    lockCard.classList.remove("exiting");
+    document.getElementById("gachaScreen").classList.remove("hidden");
+    initGacha();
+  }, 2180);
+}
+
+var SENTENCES = [
+  "I owe you a 5-second voice note saying 'I love you pookie!'.",
+  "Dont forget to drink water pookie.",
+  "I have to send you a funny selfie from whatever I am doing right now.",
+  "You owe me a 5-second voice note saying 'I love you pookie!'.",
+  "I have to tell you 3 specific reasons why I am proud of you today.",
+  "Dont forget to blink milove.",
+  "Send me the last photo in your camera roll.",
+  "I will send you a song that reminds me of you at the moment.",
+  "Smoll reminder that you are doing so grappeee milove",
+  "I will send you the most cheesiest pickup line.",
+  "You have to send me the most cheesiest pick up line",
+  "I have to hype you up for 30 seconds straight.",
+  "I am so proud of you for everything milove.",
+  "You owe me a messy hair selfie right out the bed.",
+  "I have to send you a pic of the sky or view outside my window right now.",
+  "Virtual head pat to you *pat* *pat* *pat*.",
+  "Type a compliment for me with your eyes closed",
+  "You get to pick what I eat or drink on my next break.",
+  "Sending virtual hugs to my pookie!!",
+  "Send me a pic of what is right in front of you",
+  "You get to pick my phone lock screen photo for the next 24 hours.",
+  "Say 'milove' in your cutest voice via voice note.",
+  "I owe you a 5-second happy dance or silly face video to make you laugh.",
+  "I LOVE YOU POOKIEEEE!!!",
+  "Rate your energy level today using only 1 meme or sticker.",
+  "I owe you a super dramatic voice note reading whatever text you send me.",
+  "Send a blowing-a-kiss selfie or video.",
+  "I owe you a 'good morning pookie' voice note tomorrow morning in accent of your choice.",
+  "Send me a photo of the first pink thing you can find.",
+  "I will share my favorite memory of us.",
+  "Describe me in 3 emojis only.",
+  "Send me your best dramatic movie-trailer impression of saying 'I miss my pookie.'",
+  "Show me the sky or weather outside your window.",
+  "Send me a selfie recreating whatever picture or pose I send you.",
+  "I will send you a quick 'thinking of you' pic.",
+  "I will send you a selfie recreating whatever picture or pose you send me",
+  "Tell me one small win from your workday",
+  "I will sing any song of your choice for 5 second and send you.",
+  "Text me the first 5 words in your predictive text bar",
+  "I will draw a tiny doodle of us on whatever paper is nearest and send a pic.",
+  "Send me a silly 3-second dance",
+  "Reminder: you are always enough, pookie.",
+  "Draw a mustache on a selfie and send it to me.",
+  "Send a quick thumbs-down or pouty selfie just to be dramatic",
+  "Send me fit pics",
+  "I owe you a quick photo doing my best impression of your favorite emoji.",
+  "I have to end every message I send you for the rest of the day with whatever word you choose right now. (except 'Daddy')",
+  "For the rest of today, every message you send me has to end with whatever word I choose right now",
+  "I have to send you the last photo in my camera roll.",
+  "I get to pick your phone lock screen photo for the next 24 hours."
+];
+
+var BALL_COLORS = ["#ff60a6", "#ff9ebb", "#b388ff", "#ff8a65", "#ffd166", "#7bdff2"];
+var STORAGE_KEY = "pookie_gacha_collected_v3";
+var collected = [];
+try {
+  var parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if (Array.isArray(parsed)) {
+    collected = parsed;
+  }
+} catch (e) {
+  collected = [];
+}
+
+var balls = [];
+var stirBoost = 0;
+var isPulling = false;
+var gachaReady = false;
+var gravX = 0;
+var gravY = 0.28;
+var hasTilt = false;
+
+function refreshCounter() {
+  var counterEl = document.getElementById("collectionCounter");
+  var bannerEl = document.getElementById("completeBanner");
+  var resetBtn = document.getElementById("resetCollectionBtn");
+  var isComplete = collected.length >= 50;
+
+  if (counterEl) {
+    counterEl.textContent = isComplete
+      ? "50 / 50 ★ Complete!"
+      : collected.length + " / 50";
+  }
+  if (bannerEl) {
+    bannerEl.classList.toggle("visible", isComplete);
+  }
+  if (resetBtn) {
+    resetBtn.classList.toggle("visible", isComplete);
+  }
+}
+
+function resetCollection() {
+  if (!confirm("Reset your collection back to 0 / 50?")) {
+    return;
+  }
+  collected = [];
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+  refreshCounter();
+}
+
+function initBalls() {
+  var canvas = document.getElementById("globeCanvas");
+  var cx = canvas.width / 2;
+  var cy = canvas.height / 2;
+  var maxSpread = cx - 24;
+  var r = 19;
+  var totalBalls = 38;
+  var pool = [];
+  for (var n = 1; n <= 50; n++) {
+    pool.push(n);
+  }
+  for (var s = pool.length - 1; s > 0; s--) {
+    var swapIdx = Math.floor(Math.random() * (s + 1));
+    var tmp = pool[s];
+    pool[s] = pool[swapIdx];
+    pool[swapIdx] = tmp;
+  }
+
+  balls = [];
+
+  for (var i = 0; i < totalBalls; i++) {
+    var num = pool[i];
+    var angle = (i * 2.39996) + Math.random() * 0.4;
+    var radiusPos = Math.sqrt((i + 0.5) / totalBalls) * maxSpread * 0.85;
+    var zPos = (Math.random() - 0.5) * 2 * maxSpread;
+
+    balls.push({
+      num: num,
+      x: cx + Math.cos(angle) * radiusPos,
+      y: cy + Math.sin(angle) * radiusPos,
+      z: zPos,
+      vx: (Math.random() - 0.5) * 2,
+      vy: (Math.random() - 0.5) * 2,
+      vz: (Math.random() - 0.5) * 2,
+      r: r,
+      color: BALL_COLORS[i % BALL_COLORS.length],
+      flipTimer: Math.floor(Math.random() * 18) + 4
+    });
+  }
+}
+
+function setupTilt() {
+  window.addEventListener("deviceorientation", function(e) {
+    if (e.gamma === null || e.beta === null) return;
+    hasTilt = true;
+    var maxTilt = 45;
+    var g = Math.max(-maxTilt, Math.min(maxTilt, e.gamma));
+    var b = Math.max(-maxTilt, Math.min(maxTilt, e.beta - 35));
+    gravX = (g / maxTilt) * 0.36;
+    gravY = Math.max(-0.28, Math.min(0.42, 0.24 + (b / maxTilt) * 0.25));
+  });
+
+  window.addEventListener("mousemove", function(e) {
+    if (hasTilt) return;
+    var nx = (e.clientX / window.innerWidth - 0.5) * 2;
+    var ny = (e.clientY / window.innerHeight - 0.5) * 2;
+    gravX = nx * 0.15;
+    gravY = 0.26 + ny * 0.1;
+  });
+}
+
+function setupLever() {
+  var lever = document.getElementById("leverAssembly");
+  var arm = document.getElementById("leverArm");
+  var dragging = false;
+  var startY = 0;
+  var fired = false;
+
+  lever.addEventListener("pointerdown", function(e) {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission().catch(function() {});
+    }
+    if (isPulling) return;
+    dragging = true;
+    fired = false;
+    startY = e.clientY;
+    arm.style.transition = "none";
+    if (lever.setPointerCapture) lever.setPointerCapture(e.pointerId);
+  });
+
+  lever.addEventListener("pointermove", function(e) {
+    if (!dragging || isPulling) return;
+    var dy = Math.max(0, Math.min(110, e.clientY - startY));
+    var angle = 14 + (dy / 110) * 134;
+    arm.style.transform = "rotate(" + angle + "deg)";
+    if (dy >= 65 && !fired) {
+      fired = true;
+      dragging = false;
+      arm.style.transition = "";
+      arm.style.transform = "";
+      pullLever();
+    }
+  });
+
+  function finishLever(e) {
+    if (!dragging) return;
+    var dy = e.clientY - startY;
+    dragging = false;
+    arm.style.transition = "";
+    arm.style.transform = "";
+    if (!fired && dy < 14) {
+      pullLever();
+    }
+  }
+
+  lever.addEventListener("pointerup", finishLever);
+  lever.addEventListener("pointercancel", finishLever);
+}
+
+function pullLever() {
+  if (isPulling) return;
+  isPulling = true;
+
+  var lever = document.getElementById("leverAssembly");
+  var droppedBall = document.getElementById("droppedBall");
+  lever.classList.add("pulled");
+  setTimeout(function() {
+    lever.classList.remove("pulled");
+  }, 550);
+
+  droppedBall.classList.remove("show");
+  stirBoost = 1.0;
+
+  var idx = Math.floor(Math.random() * SENTENCES.length);
+  var num = idx + 1;
+  var sentence = SENTENCES[idx];
+  var color = BALL_COLORS[idx % BALL_COLORS.length];
+
+  if (balls.length > 0) {
+    balls[0].num = num;
+    balls[0].color = color;
+  }
+
+  for (var i = 0; i < balls.length; i++) {
+    var theta = Math.random() * Math.PI * 2;
+    var phi = (Math.random() - 0.5) * Math.PI;
+    var spd = 7.5 + Math.random() * 5.5;
+    balls[i].vx = Math.cos(theta) * Math.cos(phi) * spd;
+    balls[i].vy = Math.sin(phi) * spd;
+    balls[i].vz = Math.sin(theta) * Math.cos(phi) * spd;
+  }
+
+  setTimeout(function() {
+    stirBoost = 0;
+    for (var i = 0; i < balls.length; i++) {
+      balls[i].vx *= 0.25;
+      balls[i].vy *= 0.25;
+      balls[i].vz = 0;
+    }
+
+    droppedBall.textContent = "#" + num;
+    droppedBall.style.background = color;
+    droppedBall.classList.add("show");
+
+    if (collected.indexOf(num) === -1) {
+      collected.push(num);
+      collected.sort(function(a, b) { return a - b; });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(collected));
+      } catch (e) {}
+      refreshCounter();
+    }
+  }, 1650);
+
+  setTimeout(function() {
+    openReveal(num, sentence, color);
+    isPulling = false;
+  }, 2250);
+}
+
+var revealSentenceTimer = null;
+
+function openReveal(num, sentence, color) {
+  var backdrop = document.getElementById("revealBackdrop");
+  var card = document.getElementById("revealCard");
+  var hero = document.getElementById("heroBall");
+  var sentenceEl = document.getElementById("revealSentence");
+  var gacha = document.getElementById("gachaScreen");
+
+  clearTimeout(revealSentenceTimer);
+
+  card.classList.remove("show-sentence");
+  hero.style.background = color;
+  hero.textContent = "#" + num;
+  sentenceEl.textContent = sentence;
+
+  gacha.classList.add("blurred");
+  backdrop.classList.add("active");
+
+  revealSentenceTimer = setTimeout(function() {
+    card.classList.add("show-sentence");
+  }, 320);
+}
+
+function closeReveal(forceOrEvent) {
+  if (forceOrEvent && forceOrEvent.target && forceOrEvent.target.id !== "revealBackdrop") {
+    return;
+  }
+  clearTimeout(revealSentenceTimer);
+  document.getElementById("revealCard").classList.remove("show-sentence");
+  document.getElementById("revealBackdrop").classList.remove("active");
+  document.getElementById("gachaScreen").classList.remove("blurred");
+}
+
+function stepBalls() {
+  var canvas = document.getElementById("globeCanvas");
+  var ctx = canvas.getContext("2d");
+  var cx = canvas.width / 2;
+  var cy = canvas.height / 2;
+  var maxR = cx - 4;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  var stirring = stirBoost > 0.02;
+  if (stirBoost > 0) {
+    stirBoost = Math.max(0, stirBoost - 0.014);
+  }
+
+  for (var i = 0; i < balls.length; i++) {
+    var b = balls[i];
+    if (typeof b.z !== "number") b.z = 0;
+    if (typeof b.vz !== "number") b.vz = 0;
+    if (typeof b.flipTimer !== "number") b.flipTimer = 8;
+
+    if (stirring) {
+      b.flipTimer--;
+
+      if (b.flipTimer <= 0) {
+        b.flipTimer = Math.floor(Math.random() * 14) + 5;
+        var randAngle = Math.random() * Math.PI * 2;
+        var randElev = (Math.random() - 0.5) * Math.PI;
+        var spd = 5.5 + Math.random() * 5.5;
+        b.vx = Math.cos(randAngle) * Math.cos(randElev) * spd;
+        b.vy = Math.sin(randElev) * spd;
+        b.vz = Math.sin(randAngle) * Math.cos(randElev) * spd;
+      } else {
+        b.vx += (Math.random() - 0.5) * 3.4 * stirBoost;
+        b.vy += (Math.random() - 0.5) * 3.4 * stirBoost;
+        b.vz += (Math.random() - 0.5) * 3.4 * stirBoost;
+      }
+
+      var fromCenterX = b.x - cx;
+      var fromCenterY = b.y - cy;
+      var cDist = Math.hypot(fromCenterX, fromCenterY);
+      if (cDist < 28 && cDist > 0) {
+        b.vx += (fromCenterX / cDist) * 1.4;
+        b.vy += (fromCenterY / cDist) * 1.4;
+      }
+
+      var maxSpd = 11.0;
+      var minSpd = 4.5;
+      var curSpd = Math.hypot(b.vx, b.vy) || 1;
+      if (curSpd > maxSpd) {
+        b.vx = (b.vx / curSpd) * maxSpd;
+        b.vy = (b.vy / curSpd) * maxSpd;
+      } else if (curSpd < minSpd) {
+        b.vx = (b.vx / curSpd) * minSpd;
+        b.vy = (b.vy / curSpd) * minSpd;
+      }
+    } else {
+      b.vx += gravX;
+      b.vy += gravY;
+      b.vx *= 0.93;
+      b.vy *= 0.93;
+      b.vz *= 0.9;
+      if (Math.hypot(b.vx, b.vy) < 0.04) {
+        b.vx = 0;
+        b.vy = 0;
+      }
+    }
+
+    b.x += b.vx;
+    b.y += b.vy;
+    b.z += b.vz;
+
+    var dx = b.x - cx;
+    var dy = b.y - cy;
+    var dz = b.z;
+    var r3d = Math.hypot(dx, dy, dz);
+    var limit3d = maxR - b.r;
+
+    if (r3d > limit3d && r3d > 0) {
+      var nx = dx / r3d;
+      var ny = dy / r3d;
+      var nz = dz / r3d;
+      b.x = cx + nx * limit3d;
+      b.y = cy + ny * limit3d;
+      b.z = nz * limit3d;
+
+      var dot = b.vx * nx + b.vy * ny + b.vz * nz;
+      var rest = stirring ? 1.0 : 0.35;
+      b.vx = b.vx - (1 + rest) * dot * nx;
+      b.vy = b.vy - (1 + rest) * dot * ny;
+      b.vz = b.vz - (1 + rest) * dot * nz;
+
+      if (stirring) {
+        var inAngle = Math.atan2(-ny, -nx) + (Math.random() - 0.5) * 1.5;
+        var bounceSpd = 5.5 + Math.random() * 4.5;
+        b.vx = Math.cos(inAngle) * bounceSpd;
+        b.vy = Math.sin(inAngle) * bounceSpd;
+        b.vz = (Math.random() - 0.5) * bounceSpd;
+      } else {
+        b.vx *= 0.85;
+        b.vy *= 0.85;
+      }
+    }
+  }
+
+  var ordered = balls.slice().sort(function(a, b) {
+    return (a.z || 0) - (b.z || 0);
+  });
+
+  for (var i = 0; i < ordered.length; i++) {
+    var ball = ordered[i];
+    var depthFactor = 0.86 + ((ball.z || 0) / (maxR * 2)) * 0.24;
+    var drawR = Math.max(12, ball.r * depthFactor);
+
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, drawR, 0, Math.PI * 2);
+    ctx.fillStyle = ball.color;
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold " + Math.round(10.5 * depthFactor) + "px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(ball.num, ball.x, ball.y + 0.5);
+  }
+
+  requestAnimationFrame(stepBalls);
+}
+
+function initGacha() {
+  refreshCounter();
+  if (!gachaReady) {
+    gachaReady = true;
+    initBalls();
+    setupLever();
+    setupTilt();
+    requestAnimationFrame(stepBalls);
+  }
+}
+</script>
+
+</body>
+</html>
